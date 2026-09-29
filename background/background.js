@@ -120,7 +120,7 @@ function getStyle() {
       }
       ::part(%EXTRA_CONTENTS_PART% tab-container active)::before,
       ::part(%EXTRA_CONTENTS_PART% tab-container active):hover::before {
-        --tab-surface: var(--browser-selected-tab-bg, var(--browser-toolbar, var(--toolbar-background-color)));
+        --tab-surface: var(--browser-selected-tab-bg, var(--browser-toolbar, var(--tab-background-color-selected)));
         background: var(--tab-surface);
         border-radius: var(--contents-size);
         content: " ";
