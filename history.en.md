@@ -1,6 +1,8 @@
 # History
 
  - master/HEAD
+ - 1.3.1 (2026.10.1)
+   * Show active tab correctly with Nova theme on recent versions of TST.
  - 1.3.0 (2026.8.27)
    * Stylize tabs matching to the active theme of TST 4.4.0 and later automatically, and drop the option to choose theme manually.
  - 1.2.4 (2026.8.26)
