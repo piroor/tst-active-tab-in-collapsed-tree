@@ -1,6 +1,7 @@
 # History
 
  - master/HEAD
+   * Improve performance on multiselection of many tabs by Shift-click or other ways, especially with deeply nested trees.
  - 1.3.1 (2026.10.1)
    * Show active tab correctly with Nova theme on recent versions of TST.
  - 1.3.0 (2026.8.27)

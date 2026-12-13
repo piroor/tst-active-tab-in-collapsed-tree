@@ -775,19 +775,32 @@ browser.tabs.onHighlighted.addListener(highlightInfo => {
 
     const oldHighlighted = highlightedTabsInWindow.get(highlightInfo.windowId) || new Set();
     const newHighlighted = new Set(highlightInfo.tabIds);
-    for (const id of oldHighlighted) {
-      if (!newHighlighted.has(id)) {
-        log(`Update for unhighlighted tab ${id}`);
-        browser.tabs.get(id).then(tab => reserveToUpdateTab(id, tab, { update: true }));
-      }
-    }
-    for (const id of newHighlighted) {
-      if (!oldHighlighted.has(id)) {
-        log(`Update for highlighted tab ${id}`);
-        browser.tabs.get(id).then(tab => reserveToUpdateTab(id, tab, { update: true }));
-      }
-    }
     highlightedTabsInWindow.set(highlightInfo.windowId, newHighlighted);
+
+    // Highlighted state is shown only in the contents of collapsed trees,
+    // so we need to update only trees showing tabs whose state has been changed.
+    // Don't call "get-tree" for each tab, it is too heavy for many tabs.
+    const changedIds = new Set([
+      ...[...oldHighlighted].filter(id => !newHighlighted.has(id)),
+      ...[...newHighlighted].filter(id => !oldHighlighted.has(id)),
+    ]);
+    const ancestorIdsForLastActiveId = new Map();
+    for (const [ancestorId, lastActiveId] of activeTabInTree.entries()) {
+      if (!changedIds.has(lastActiveId))
+        continue;
+      const ancestorIds = ancestorIdsForLastActiveId.get(lastActiveId) || [];
+      ancestorIds.push(ancestorId);
+      ancestorIdsForLastActiveId.set(lastActiveId, ancestorIds);
+    }
+    for (const [lastActiveId, ancestorIds] of ancestorIdsForLastActiveId.entries()) {
+      browser.tabs.get(lastActiveId).then(tab => {
+        log(`Update for highlighted/unhighlighted tab ${lastActiveId}`);
+        const contents = buildContentsForTab(tab);
+        for (const ancestorId of ancestorIds) {
+          reserveToSetContents(ancestorId, tab.id, contents);
+        }
+      }).catch(_error => {});
+    }
   }, 150));
 });
 
