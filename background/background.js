@@ -135,8 +135,8 @@ function getStyle() {
     &.lwtheme-applied {
       ::part(%EXTRA_CONTENTS_PART% background active),
       ::part(%EXTRA_CONTENTS_PART% background active):hover {
-        outline: var(--tab-outline);
-        outline-color: var(--browser-tab-highlighter, var(--tab-selected-outline-color));
+        outline: var(--tab-border, var(--tab-outline));
+        outline-color: var(--browser-tab-highlighter, var(--tab-border-color-selected, var(--tab-selected-outline-color)));
         outline-offset: var(--tab-outline-offset);
       }
     }

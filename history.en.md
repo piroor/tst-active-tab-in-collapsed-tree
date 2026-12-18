@@ -1,6 +1,7 @@
 # History
 
  - master/HEAD
+   * Fix missing outline of the active tab with the Nova style of recent versions of TST, in themed windows.
  - 1.3.2 (2026.12.14)
    * Improve performance on multiselection of many tabs by Shift-click or other ways, especially with deeply nested trees.
  - 1.3.1 (2026.10.1)
