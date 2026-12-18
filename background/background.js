@@ -140,22 +140,58 @@ function getStyle() {
         outline-offset: var(--tab-outline-offset);
       }
     }
+    /* The line of container tabs is placed outside of the pill with a gap, like the Nova style of TST.
+       It is vertically centered to the pill, because the pill is placed at the bottom of the box. */
+    ::part(%EXTRA_CONTENTS_PART% container) {
+      --contextual-identity-line-thickness: var(--tab-context-line-thickness, 2px);
+      --contextual-identity-line-gap: var(--tab-context-line-gap, 2px);
+      /* 16px is a half of the height of ordinary tabs of TST, so it is a half of the height of the pill here. */
+      --contextual-identity-line-length: min(var(--tab-context-line-short-length, 16px), calc(var(--%EXTRA_CONTENTS_PART%-tab-size) / 2));
+      --contextual-identity-line-clearance: calc(var(--contextual-identity-line-gap) + var(--contextual-identity-line-thickness));
+    }
     ::part(%EXTRA_CONTENTS_PART% contextual-identity-marker) {
-      border-radius: var(--contextual-identity-marker-size);
-      height: var(--contextual-identity-marker-size);
-      inset-block: calc(var(--tab-size) - var(--%EXTRA_CONTENTS_PART%-tab-size) + var(--tab-border-width) + 1px) auto;
-      inset-inline: 0.5em 0;
-      margin-inline: 1.2em;
-      width: auto;
+      /* border guarantees that it's snapped to device pixels */
+      border: 0 solid transparent;
+      border-inline-width: calc(var(--contextual-identity-line-thickness) / 2);
+      border-radius: 0;
+      height: var(--contextual-identity-line-length);
+      /* the same range as the pill, to be centered to it */
+      inset-block: calc(var(--tab-size) - var(--%EXTRA_CONTENTS_PART%-tab-size)) 0;
+      margin-block: auto;
+      width: 0;
     }
-    &:is(.regular:not(.rtl), .inverted.rtl) ::part(%EXTRA_CONTENTS_PART% contextual-identity-marker) {
-      mask-image: linear-gradient(to left, transparent, black var(--tab-label-mask-size));
+    &.regular ::part(%EXTRA_CONTENTS_PART% contextual-identity-marker) {
+      border-end-end-radius: var(--contextual-identity-line-thickness);
+      border-start-end-radius: var(--contextual-identity-line-thickness);
+      inset-inline: auto 0;
     }
-    &:is(.inverted:not(.rtl), .regular.rtl) ::part(%EXTRA_CONTENTS_PART% contextual-identity-marker) {
-      mask-image: linear-gradient(to right, transparent, black var(--tab-label-mask-size));
+    &.inverted ::part(%EXTRA_CONTENTS_PART% contextual-identity-marker) {
+      border-end-start-radius: var(--contextual-identity-line-thickness);
+      border-start-start-radius: var(--contextual-identity-line-thickness);
+      inset-inline: 0 auto;
     }
-    &:is(.regular:not(.rtl), .inverted.rtl, .inverted:not(.rtl), .regular.rtl) ::part(%EXTRA_CONTENTS_PART% contextual-identity-marker active) {
-      mask-image: none;
+    /* The pill leaves room for the line, and the close box must not cover the line. */
+    &.regular ::part(%EXTRA_CONTENTS_PART% tab-container has-contextual-identity),
+    &.regular ::part(%EXTRA_CONTENTS_PART% closebox-container has-contextual-identity) {
+      inset-inline-end: var(--contextual-identity-line-clearance);
+    }
+    &.inverted ::part(%EXTRA_CONTENTS_PART% tab-container has-contextual-identity) {
+      inset-inline-start: var(--contextual-identity-line-clearance);
+    }
+    /* The border of the active tab takes the color of the container, except in the forced colors mode. */
+    &:not(.forced-colors) {
+      &:not(.lwtheme-applied) {
+        ::part(%EXTRA_CONTENTS_PART% background active has-contextual-identity),
+        ::part(%EXTRA_CONTENTS_PART% background active has-contextual-identity):hover {
+          background: var(--contextual-identity-color);
+        }
+      }
+      &.lwtheme-applied {
+        ::part(%EXTRA_CONTENTS_PART% background active has-contextual-identity),
+        ::part(%EXTRA_CONTENTS_PART% background active has-contextual-identity):hover {
+          outline-color: var(--contextual-identity-color);
+        }
+      }
     }
 
     ::part(%EXTRA_CONTENTS_PART% closebox) {
@@ -1045,14 +1081,16 @@ function buildContentsForTab(tab) {
     <span id="highlighter"
           part="multiselected-highlighter ${highlighted} ${active}"></span>
   `.trim();
+  const hasContextualIdentity = tab.cookieStoreId?.startsWith('firefox-container-') ? 'has-contextual-identity' : '';
+  const contextualIdentityColor = `--contextual-identity-color: var(--contextual-identity-color-${tab.cookieStoreId})`;
   const contextualIdentityMarker = `
     <span id="contextual-identity-marker"
-          part="contextual-identity-marker ${active}"
-          style="--contextual-identity-color: var(--contextual-identity-color-${tab.cookieStoreId})"></span>
+          part="contextual-identity-marker ${hasContextualIdentity} ${active}"
+          style="${contextualIdentityColor}"></span>
   `.trim();
   const closebox = configs.closebox ? `
     <span id="closebox"
-          part="closebox closebox-container ${active}"
+          part="closebox closebox-container ${hasContextualIdentity} ${active}"
           title="${sanitizeForHTML(browser.i18n.getMessage('closeboxTooltip'))}"
           ><span id="closebox-bg"
                  part="closebox closebox-bg"
@@ -1089,8 +1127,9 @@ function buildContentsForTab(tab) {
   };
   return `
     <span id="tab-container"
-          part="tab-container ${active}"
-          ><span part="background ${active}"></span
+          part="tab-container ${hasContextualIdentity} ${active}"
+          style="${contextualIdentityColor}"
+          ><span part="background ${hasContextualIdentity} ${active}"></span
           ><span id="tab"
                  part="tab ${active}"
                  draggable="true"
