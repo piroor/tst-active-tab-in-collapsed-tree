@@ -3,6 +3,7 @@
  - master/HEAD
    * Follow the new design of container tabs of the Nova style of TST: the line is placed outside of the small tab with a gap, and the border of the active tab takes the color of the container.
    * Fix missing outline of the active tab with the Nova style of recent versions of TST, in themed windows.
+   * Fix background images of themes on small tabs which were not aligned with the background of the sidebar, in sticky tabs and with the static rendering of tabs of TST.
  - 1.3.2 (2026.12.14)
    * Improve performance on multiselection of many tabs by Shift-click or other ways, especially with deeply nested trees.
  - 1.3.1 (2026.10.1)

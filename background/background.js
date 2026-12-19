@@ -73,6 +73,8 @@ function getStyle() {
     ::part(%EXTRA_CONTENTS_PART% background) {
       background-color: var(--browser-background, var(--tabbar-bg, var(--bg-color, ButtonFace)));
       background-image: /* this is a hack to put another BG color on the base BG color */linear-gradient(to right, var(--browser-toolbar-background-color, transparent) 0%, var(--browser-toolbar-background-color, transparent) 100%), var(--browser-bg-images, none);
+      /* The first layer is the base color, and the rest are images of the theme. Images are fixed to be aligned with the background of the sidebar, even if this tab is placed in a sticky container. The list is longer than the number of layers, because a short list is repeated for the following layers. */
+      background-attachment: scroll, fixed, fixed, fixed, fixed, fixed, fixed, fixed;
       background-position: top left, var(--browser-bg-position, left);
       background-size: var(--browser-bg-size, auto);
       background-repeat: var(--browser-bg-repeat, none);
@@ -210,6 +212,8 @@ function getStyle() {
   :root[data-style="proton"] {
     ::part(%EXTRA_CONTENTS_PART% background) {
       background-color: var(--browser-background, var(--tabbar-bg, var(--bg-color, ButtonFace)));
+      /* Fixed to be aligned with the background of the sidebar, even if this tab is placed in a sticky container. */
+      background-attachment: fixed;
       background-image: var(--browser-bg-images, none);
       background-position: var(--browser-bg-position, left);
       background-size: var(--browser-bg-size, auto);
